@@ -61,6 +61,10 @@ integration. Or build it yourself (see [Build](#build)).
 The release APK and a self-built one are signed with different keys, and Android won't install one over the other.
 To switch, uninstall the app first and pair it again.
 
+For the chip row on Home, also install [TV Panel Launcher](https://github.com/denov/tv-panel-launcher): download
+`tv-panel-launcher-<version>.apk` from its [latest release](https://github.com/denov/tv-panel-launcher/releases/latest)
+and follow its README's **Install**, whose script makes it the TV's home screen.
+
 ### Pairing
 
 Home Assistant gives the TV its local URL (Settings > System > Network). If that's a name the TV can't look up, such
@@ -250,8 +254,8 @@ it into its own storage and deletes the copy on the TV.
 
 The app publishes its chips at `content://com.fullstacksystems.tvpanel.widgets/widgets`, with the columns `key`,
 `label`, `value`, `icon` (a 72 px PNG) and `open` (0 or 1). Only [TV Panel Launcher](https://github.com/denov/tv-panel-launcher)
-(`com.fullstacksystems.tvhome`), CleanYourTV's launcher (`com.gathin.tvhome`) and the ADB shell get rows. A launcher
-draws them like this:
+(`com.fullstacksystems.tvhome`), CleanYourTV's launcher (`com.gathin.tvhome`) and the ADB shell get rows. CleanYourTV's
+launcher as published doesn't draw them, so use TV Panel Launcher for the chips. A launcher draws them like this:
 
 - A row with an empty value is its icon alone.
 - A label and value that are tab-separated lists of the same length are drawn as columns, each label over its value.
