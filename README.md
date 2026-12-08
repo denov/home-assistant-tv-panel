@@ -25,6 +25,15 @@ The screens work with any launcher. The **chip row** needs a launcher that reads
 [TV Panel Launcher](https://github.com/denov/tv-panel-launcher), our fork of the
 [CleanYourTV](https://github.com/Gathin23/cleanyourtv) launcher (see [Launcher](#launcher)).
 
+## More for Home Assistant
+
+- **[Neptune Apex](https://github.com/denov/home-assistant-apex-neptune)**: your Apex controller in Home Assistant, read on your local network:
+  probes, outputs, Trident results, dosing, feed cycles and alarms. TV Panel's tank chip and screen are made for it.
+- **[EcoTech Mobius](https://github.com/denov/home-assistant-ecotech-mobius)**: Radion lights and VorTech and Vectra pumps in Home Assistant,
+  read locally over Bluetooth, with tank-wide Feed mode, All Off and All On.
+- **[Jecod / Jebao](https://github.com/denov/home-assistant-jecod)**: Jecod (Jebao) wavemakers and coral lights in Home Assistant, over local
+  Bluetooth with no cloud account: modes, schedules, feed pauses, the light's channels, programs, clouds and moonlight.
+
 ## Installation
 
 ### Installation via HACS
