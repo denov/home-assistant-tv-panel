@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Any
 
 import aiohttp
-from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
+from homeassistant.auth.const import GROUP_ID_USER
 from homeassistant.auth.models import TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN, User
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -92,8 +92,10 @@ async def async_pair(
         await async_remove_user(hass, user.id)
         error = answer.get("error") if isinstance(answer, dict) else None
         raise PairError(error if error in ("invalid_code", "cannot_reach_ha", "token_refused") else "cannot_connect")
-    if answer.get("needs_admin", True):
-        # App 0.5.0 and older render their own templates through /api/template, which only an admin may call. They
-        # don't say "needs_admin": false. Once updated, the app asks /api/tv_panel/data instead and the user drops back.
-        await hass.auth.async_update_user(user, group_ids=[GROUP_ID_ADMIN])
+    if answer.get("needs_admin") is not False:
+        # App 0.5.0 and older render their own templates through /api/template, which only an admin may call, and
+        # don't say "needs_admin": false. The TV never gets an admin's token: removing the user revokes the one it
+        # was just sent, and the person is asked to update the app.
+        await async_remove_user(hass, user.id)
+        raise PairError("update_app")
     return answer, user.id

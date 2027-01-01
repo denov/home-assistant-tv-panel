@@ -1,6 +1,7 @@
 """/api/tv_panel/config: the TV reads its settings, and only its own."""
 
 from http import HTTPStatus
+import json
 
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
@@ -45,6 +46,28 @@ async def test_the_tv_gets_its_settings(hass: HomeAssistant, hass_client_no_auth
     # App 0.2.0 reads these two: the flat list in chip order, and the grid's order.
     assert body["entities"] == ["weather.home", "camera.b", "camera.a", "climate.hall"]
     assert body["camera_order"] == ["camera.b", "camera.a"]
+
+
+async def test_an_actions_data_stays_in_home_assistant(hass: HomeAssistant, hass_client_no_auth) -> None:
+    """The TV doesn't use a "Perform an action" chip's data, which can hold an alarm or lock code: it isn't sent."""
+    perform = {
+        "action": "perform",
+        "perform_action": "alarm_control_panel.alarm_disarm",
+        "target": {"entity_id": "alarm_control_panel.home"},
+        "data": {"code": "8142"},
+        "confirm": True,
+    }
+    _, token = await paired_tv(hass, {**OPTIONS, "chips": [{"type": "entity", "entity": "sensor.x", "ok": perform}]})
+
+    body = await (await _get(hass_client_no_auth, token)).json()
+
+    assert body["chips"][0]["ok"] == {
+        "action": "perform",
+        "perform_action": "alarm_control_panel.alarm_disarm",
+        "target": {"entity_id": "alarm_control_panel.home"},
+        "confirm": True,
+    }
+    assert "8142" not in json.dumps(body)
 
 
 async def test_02_settings_are_served_in_the_new_shape(hass: HomeAssistant, hass_client_no_auth) -> None:

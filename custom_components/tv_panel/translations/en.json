@@ -25,6 +25,7 @@
       "invalid_code": "That code is wrong. Check the code on the TV; after five wrong codes it shows a new one.",
       "cannot_reach_ha": "The TV can't reach Home Assistant at its local address. Set the local network URL under Settings > System > Network.",
       "token_refused": "The TV reached Home Assistant, but its new token was refused.",
+      "update_app": "The TV Panel app on this TV is too old to pair. Update it to the same version as the integration, then pair again.",
       "no_url": "Home Assistant has no local URL to give the TV. Set one under Settings > System > Network."
     },
     "abort": {

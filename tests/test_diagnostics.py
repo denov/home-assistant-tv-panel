@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from homeassistant.auth.const import GROUP_ID_USER
+from homeassistant.components.diagnostics import REDACTED
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -49,6 +50,28 @@ async def test_diagnostics(hass: HomeAssistant, hass_client) -> None:
     text = json.dumps(diag)
     for secret in ("192.168.1.50", entry.data[CONF_USER_ID], "482100123456", "abc123"):
         assert secret not in text, secret
+
+
+async def test_an_actions_data_is_redacted(hass: HomeAssistant, hass_client) -> None:
+    """A "Perform an action" chip's data can hold an alarm or lock code, and diagnostics get attached to public
+    issues."""
+    perform = {
+        "action": "perform",
+        "perform_action": "alarm_control_panel.alarm_disarm",
+        "target": {"entity_id": "alarm_control_panel.home"},
+        "data": {"code": "8142"},
+    }
+    entry, _ = await paired_tv(hass, {**OPTIONS, "chips": [{"type": "entity", "entity": "sensor.x", "ok": perform}]})
+
+    diag = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+
+    ok = diag["settings"]["chips"][0]["ok"]
+    assert ok["data"] == REDACTED
+    assert ok["perform_action"] == "alarm_control_panel.alarm_disarm"
+    assert ok["target"] == {"entity_id": "alarm_control_panel.home"}
+    assert "8142" not in json.dumps(diag)
+    # Only the copy in the report: the saved settings keep it.
+    assert entry.options["chips"][0]["ok"]["data"] == {"code": "8142"}
 
 
 async def test_diagnostics_without_android_tv_remote(hass: HomeAssistant, hass_client) -> None:

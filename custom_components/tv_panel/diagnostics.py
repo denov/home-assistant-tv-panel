@@ -1,13 +1,15 @@
 """Diagnostics for a bug report: the TV's settings, its user, whether it listens for messages, the Android TV Remote
 it uses, and what its chips read.
 
-Left out: the TV's address, id and user id, and the solar layout's inverter serials (only its shape stays).
+Left out: the TV's address, id and user id, the solar layout's inverter serials (only its shape stays), and the data of
+"Perform an action" chips, which can hold an alarm or lock code.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.diagnostics import REDACTED
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
@@ -25,6 +27,13 @@ def _solar_shape(solar: Any) -> Any:
     return {"arrays": len(arrays), "panels": sum(len(a.get("panels") or []) for a in arrays)}
 
 
+def _redact_chip(chip: dict[str, Any]) -> dict[str, Any]:
+    ok = chip.get("ok")
+    if not isinstance(ok, dict) or "data" not in ok:
+        return chip
+    return chip | {"ok": ok | {"data": REDACTED}}
+
+
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     integration = await async_get_integration(hass, DOMAIN)
     user = await hass.auth.async_get_user(entry.data.get(CONF_USER_ID) or "")
@@ -38,7 +47,11 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         else {"admin": user.is_admin, "local_only": user.local_only, "active": user.is_active},
         "saved": model.saved(entry.options),
         "row": entry.runtime_data.row,
-        "settings": settings | {"solar": _solar_shape(settings.get("solar"))},
+        "settings": settings
+        | {
+            "solar": _solar_shape(settings.get("solar")),
+            "chips": [_redact_chip(c) for c in settings.get("chips") or []],
+        },
         "android_tv_remote": None
         if remote is None
         else {

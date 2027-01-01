@@ -53,9 +53,10 @@ def _keep_address(hass: HomeAssistant, entry: ConfigEntry, remote: str | None) -
 def _for_tv(ok: dict[str, Any]) -> dict[str, Any]:
     """A chip's OK as the TV reads it. Apps before 0.7.0 open a chip only when its OK says "page" (and which, in
     "page"), so a built-in screen goes as both: the one place the old word stays. A screen those apps don't have
-    goes as "none" to them, so OK only fires the event; 0.7.0 reads "screen" first."""
+    goes as "none" to them, so OK only fires the event; 0.7.0 reads "screen" first. An action's "data" stays here: it
+    can hold an alarm or lock code, and the integration carries the action out, not the TV."""
     if ok["action"] != "screen":
-        return ok
+        return {k: v for k, v in ok.items() if k != "data"}
     if ok["screen"] in (*model.BUILT_IN_SCREENS, model.CAMERA):
         return ok | {"action": "page", "page": ok["screen"]}
     return {"action": "none", "screen": ok["screen"]}

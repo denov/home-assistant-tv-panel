@@ -70,9 +70,9 @@ integration. Or build it yourself (see [Build](#build)).
 The release APK and a self-built one are signed with different keys, and Android won't install one over the other.
 To switch, uninstall the app first and pair it again.
 
-For the chip row on Home, also install [TV Panel Launcher](https://github.com/denov/tv-panel-launcher): download
-`tv-panel-launcher-<version>.apk` from its [latest release](https://github.com/denov/tv-panel-launcher/releases/latest)
-and follow its README's **Install**, whose script makes it the TV's home screen.
+For the chip row on Home, also install [TV Panel Launcher](https://github.com/denov/tv-panel-launcher). It has no
+release yet, so build it from source: follow its README's **Install** (JDK 17 and the Android SDK), whose script
+builds it, installs it over ADB and makes it the TV's home screen.
 
 ### Pairing
 
@@ -398,7 +398,8 @@ the TV's notifications. Messages don't need the Android TV Remote integration.
 
 - **Diagnostics:** **Settings** → **Devices & services** → **TV Panel** → **⋮** → **Download diagnostics**. It has the
   TV's settings, whether its user is an admin, whether the TV is listening for messages, the Android TV Remote entities
-  it uses and what its chip row reads. It leaves out the TV's address, its user and your inverter serials.
+  it uses and what its chip row reads. It leaves out the TV's address, its user, your inverter serials and the data of
+  "Perform an action" chips, such as an alarm code.
 - **The TV got a new address:** nothing to do. The integration follows it from the TV's own requests, so
   `tv_panel.show` still finds the TV's Android TV Remote.
 - **Messages don't show:** check diagnostics for `"listening": 1`. A 0 means the TV is off or its app isn't connected.

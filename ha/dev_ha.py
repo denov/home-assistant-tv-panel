@@ -176,7 +176,8 @@ class _Tv(BaseHTTPRequestHandler):
         if body.get("code") != CODE:
             return self._answer(403, {"error": "invalid_code"})
         type(self).paired = body
-        self._answer(200, {"name": TV["name"]})
+        # As the app answers (PairServer.answer()): a TV that can do with a normal user. Pairing refuses any other.
+        self._answer(200, {"id": TV["id"], "name": TV["name"], "needs_admin": False})
 
     def log_message(self, *args) -> None:
         pass
