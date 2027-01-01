@@ -1,1 +1,4 @@
 pytest-homeassistant-custom-component
+# Home Assistant's bluetooth integration pins 7.x, but nothing makes pip keep to it, and the plugin's fixtures patch
+# habluetooth.util.recover_adapter, which 10.0 removed.
+habluetooth<8
